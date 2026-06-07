@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { authenticate } from '../../../middlewares/auth.middleware';
 import employeeRoutes from './employee.routes';
 import departmentRoutes from './department.routes';
 import designationRoutes from './designation.routes';
@@ -6,6 +7,9 @@ import activityRoutes from './employee-activity.routes';
 import { attachPermissions } from '../middlewares/rbac.middleware';
 
 const router = Router();
+
+// Apply authenticate middleware
+router.use(authenticate);
 
 // Attach permissions middleware
 router.use(attachPermissions);

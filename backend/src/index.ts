@@ -15,10 +15,26 @@ const app = express();
 // Middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+const allowedOrigins = [
+  'https://bluhire-ai-frontend.vercel.app',
+  'https://bluhire-ai.vercel.app'
+];
+if (process.env.FRONTEND_URL) {
+  allowedOrigins.push(process.env.FRONTEND_URL);
+}
+
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' 
-    ? [process.env.FRONTEND_URL || 'https://bluhire-ai-frontend.vercel.app', 'https://bluhire-ai.vercel.app'] 
-    : ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173'],
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const isAllowed = allowedOrigins.includes(origin) || 
+      (origin.endsWith('.vercel.app') && (origin.includes('bluhire-ai-frontend') || origin.includes('bluhire-ai')));
+    if (isAllowed || process.env.NODE_ENV !== 'production') {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
 }));
 
@@ -30,11 +46,7 @@ import interviewRoutes from './routes/interview.routes';
 // Serve static uploads
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-app.use('/api/v1/analytics', analyticsRoutes);
-app.use('/api/v1/interviews', interviewRoutes);
-app.use('/api/v1', apiRouter);
-
-// Base route
+// Public health and base routes
 app.get('/', (req, res) => {
   res.send("BluHire-AI API is running");
 });
@@ -54,6 +66,10 @@ app.get('/api/v1/health', (req, res) => {
     uptime: process.uptime()
   });
 });
+
+app.use('/api/v1/analytics', analyticsRoutes);
+app.use('/api/v1/interviews', interviewRoutes);
+app.use('/api/v1', apiRouter);
 
 // Error handling middleware
 app.use(errorHandler);

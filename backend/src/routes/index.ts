@@ -38,9 +38,9 @@ apiRouter.use('/analytics', authenticate, analyticsRoutes);
 apiRouter.use('/copilot', authenticate, copilotRoutes);
 apiRouter.use('/performance', authenticate, performanceRoutes);
 apiRouter.use('/knowledge', authenticate, knowledgeRoutes);
-apiRouter.use('/', authenticate, attendanceRoutes);
-apiRouter.use('/', authenticate, employeeRoutes);
-apiRouter.use('/', authenticate, payrollRoutes);
+apiRouter.use('/', attendanceRoutes);
+apiRouter.use('/', employeeRoutes);
+apiRouter.use('/', payrollRoutes);
 
 export default apiRouter;
 
