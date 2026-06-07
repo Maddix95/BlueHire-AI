@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: bluhire-ai-service
+    env: python
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: OPENROUTER_MODEL
+        value: openrouter/auto
+      - key: OPENROUTER_API_KEY
+        sync: false
